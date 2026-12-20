@@ -1,3 +1,5 @@
+<img src="icons/icon128.png" width="96" alt="Download → Telegram icon">
+
 # Download → Telegram
 
 Chrome extension (Manifest V3) that sends a Telegram bot message when a download finishes (and optionally when it fails).
