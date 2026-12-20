@@ -1,0 +1,9 @@
+# Local secrets / personal config (never commit)
+.env
+*.local.*
+secrets*
+config.local.json
+*.pem
+*.crx
+*.zip
+.DS_Store

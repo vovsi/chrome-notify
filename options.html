@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Download → Telegram</title>
+  <style>
+    body { font: 14px -apple-system, BlinkMacSystemFont, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+    label { display: block; margin: 14px 0 4px; font-weight: 600; }
+    input[type=text], input[type=password] { width: 100%; padding: 8px; box-sizing: border-box; }
+    .check { font-weight: normal; display: flex; gap: 8px; align-items: center; }
+    .row { margin-top: 20px; display: flex; gap: 8px; }
+    button { padding: 8px 14px; cursor: pointer; }
+    #status { margin-top: 12px; min-height: 1.2em; }
+    .hint { color: #666; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h2>Download → Telegram</h2>
+
+  <label for="botToken">Bot token</label>
+  <input id="botToken" type="password" autocomplete="off" placeholder="123456:ABC-...">
+  <div class="hint">From @BotFather. Stored locally in this browser only.</div>
+
+  <label for="chatId">Chat ID</label>
+  <input id="chatId" type="text" autocomplete="off" placeholder="123456789">
+  <div class="hint">Send any message to your bot, then open<br>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates and copy <code>chat.id</code>.</div>
+
+  <label class="check"><input id="notifyOnError" type="checkbox"> Notify on failed downloads</label>
+  <label class="check"><input id="includeSource" type="checkbox"> Include source domain</label>
+
+  <div class="row">
+    <button id="save">Save</button>
+    <button id="test">Send test</button>
+  </div>
+  <div id="status"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>
