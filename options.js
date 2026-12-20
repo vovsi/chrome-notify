@@ -3,6 +3,7 @@ const DEFAULTS = {
   chatId: '',
   notifyOnError: true,
   includeSource: false,
+  notifyProgress: false,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -17,6 +18,7 @@ async function load() {
   $('chatId').value = s.chatId;
   $('notifyOnError').checked = s.notifyOnError;
   $('includeSource').checked = s.includeSource;
+  $('notifyProgress').checked = s.notifyProgress;
 }
 
 async function save() {
@@ -25,6 +27,7 @@ async function save() {
     chatId: $('chatId').value.trim(),
     notifyOnError: $('notifyOnError').checked,
     includeSource: $('includeSource').checked,
+    notifyProgress: $('notifyProgress').checked,
   });
 }
 

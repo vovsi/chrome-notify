@@ -4,7 +4,7 @@
 
 # Download → Telegram
 
-Chrome extension (Manifest V3) that sends a Telegram bot message when a download finishes (and optionally when it fails).
+Chrome extension (Manifest V3) that sends a Telegram bot message when a download finishes (and optionally when it fails). Optionally, downloads running longer than 15 minutes get a progress report every 15 minutes.
 
 ## Setup
 

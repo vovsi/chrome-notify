@@ -5,6 +5,7 @@
   "description": "Sends a Telegram bot message when a Chrome download finishes.",
   "permissions": [
     "downloads",
+    "alarms",
     "storage"
   ],
   "host_permissions": [

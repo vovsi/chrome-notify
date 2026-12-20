@@ -4,6 +4,7 @@ const DEFAULTS = {
   chatId: '',
   notifyOnError: true,
   includeSource: false,
+  notifyProgress: false,
 };
 
 async function getSettings() {
@@ -54,11 +55,72 @@ function sourceHost(item) {
   }
 }
 
+// Progress reports for long downloads: one alarm per download.
+const PROGRESS_INTERVAL_MIN = 15;
+const ALARM_PREFIX = 'progress-';
+
+function formatDuration(ms) {
+  const totalMin = Math.round(ms / 60000);
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return h ? `${h} h ${m} min` : `${m} min`;
+}
+
+chrome.downloads.onCreated.addListener((item) => {
+  chrome.alarms.create(`${ALARM_PREFIX}${item.id}`, {
+    delayInMinutes: PROGRESS_INTERVAL_MIN,
+    periodInMinutes: PROGRESS_INTERVAL_MIN,
+  });
+});
+
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (!alarm.name.startsWith(ALARM_PREFIX)) return;
+  const id = Number(alarm.name.slice(ALARM_PREFIX.length));
+
+  const [item] = await chrome.downloads.search({ id });
+  if (!item || item.state !== 'in_progress') {
+    chrome.alarms.clear(alarm.name);
+    return;
+  }
+
+  const settings = await getSettings();
+  if (!settings.botToken || !settings.chatId || !settings.notifyProgress) return;
+
+  const lines = [];
+  const elapsed = Date.now() - new Date(item.startTime).getTime();
+  lines.push(`⏳ Downloading for ${formatDuration(elapsed)}${item.paused ? ' (paused)' : ''}`);
+  lines.push(baseName(item.filename) || item.url);
+  if (item.totalBytes > 0) {
+    const pct = Math.floor((item.bytesReceived / item.totalBytes) * 100);
+    lines.push(`${formatSize(item.bytesReceived)} / ${formatSize(item.totalBytes)} (${pct}%)`);
+  } else {
+    lines.push(`${formatSize(item.bytesReceived)} received`);
+  }
+  if (item.estimatedEndTime && !item.paused) {
+    const left = new Date(item.estimatedEndTime).getTime() - Date.now();
+    if (left > 0) lines.push(`~${formatDuration(left)} left`);
+  }
+  if (settings.includeSource) {
+    const host = sourceHost(item);
+    if (host) lines.push(`From: ${host}`);
+  }
+
+  try {
+    await sendTelegram(lines.join('\n'), settings);
+  } catch (e) {
+    console.error('Telegram progress notify failed:', e.message);
+  }
+});
+
 chrome.downloads.onChanged.addListener(async (delta) => {
   const state = delta.state && delta.state.current;
   if (state !== 'complete' && state !== 'interrupted') return;
 
+  chrome.alarms.clear(`${ALARM_PREFIX}${delta.id}`);
+
   const settings = await getSettings();
+  // Not configured yet: nothing to send, not an error.
+  if (!settings.botToken || !settings.chatId) return;
   if (state === 'interrupted' && !settings.notifyOnError) return;
 
   const [item] = await chrome.downloads.search({ id: delta.id });
