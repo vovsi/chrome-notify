@@ -27,19 +27,30 @@ def base():
 def draw_glyph(img):
     d = ImageDraw.Draw(img)
     w = (255, 255, 255, 255)
-    cx = S // 2
-    # arrow shaft
-    shaft = int(S * 0.11)
-    d.rounded_rectangle([cx - shaft // 2, int(S * 0.18), cx + shaft // 2, int(S * 0.52)], radius=shaft // 2, fill=w)
-    # arrow head
-    head_w, head_top, head_tip = int(S * 0.27), int(S * 0.42), int(S * 0.66)
-    d.polygon([(cx - head_w, head_top), (cx + head_w, head_top), (cx, head_tip)], fill=w)
-    # tray
-    t = int(S * 0.085)
-    left, right, top, bottom = int(S * 0.20), int(S * 0.80), int(S * 0.62), int(S * 0.82)
-    d.rounded_rectangle([left, bottom - t, right, bottom], radius=t // 2, fill=w)
-    d.rounded_rectangle([left, top, left + t, bottom], radius=t // 2, fill=w)
-    d.rounded_rectangle([right - t, top, right, bottom], radius=t // 2, fill=w)
+    fold = (0xC8, 0xE6, 0xF5, 255)
+    blue = BOTTOM + (255,)
+
+    def pts(*xy, dx=-0.06, dy=-0.06):
+        return [(int((x + dx) * S), int((y + dy) * S)) for x, y in xy]
+
+    # Telegram paper plane, shifted up-left to make room for the badge
+    d.polygon(pts((0.17, 0.48), (0.82, 0.22), (0.71, 0.78), (0.50, 0.62), (0.41, 0.72),
+                  (0.39, 0.57), (0.66, 0.33), (0.35, 0.53)), fill=w)
+    d.polygon(pts((0.39, 0.57), (0.41, 0.72), (0.50, 0.62)), fill=fold)
+
+    # download badge: white circle with blue ring and blue arrow
+    cx, cy, r = int(S * 0.72), int(S * 0.72), int(S * 0.20)
+    ring = int(S * 0.035)
+    d.ellipse([cx - r - ring, cy - r - ring, cx + r + ring, cy + r + ring], fill=blue)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=w)
+    shaft = int(S * 0.07)
+    d.rounded_rectangle([cx - shaft // 2, cy - int(r * 0.62), cx + shaft // 2, cy + int(r * 0.10)],
+                        radius=shaft // 2, fill=blue)
+    hw = int(r * 0.48)
+    d.polygon([(cx - hw, cy - int(r * 0.05)), (cx + hw, cy - int(r * 0.05)), (cx, cy + int(r * 0.50))], fill=blue)
+    bar = int(S * 0.045)
+    d.rounded_rectangle([cx - int(r * 0.55), cy + int(r * 0.60), cx + int(r * 0.55), cy + int(r * 0.60) + bar],
+                        radius=bar // 2, fill=blue)
 
 
 def main():
