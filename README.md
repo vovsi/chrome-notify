@@ -1,4 +1,6 @@
-<img src="icons/icon128.png" width="96" alt="Download → Telegram icon">
+<p align="center">
+  <img src="icons/icon128.png" width="96" alt="Download → Telegram icon">
+</p>
 
 # Download → Telegram
 
